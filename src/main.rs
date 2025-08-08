@@ -200,6 +200,7 @@ fn main() -> anyhow::Result<()> {
         })
         .collect();
 
+    // In argument-driven mode, emit only JSON on stdout
     println!("{}", serde_json::to_string_pretty(&output)?);
 
     if matches.get_flag("time") {
