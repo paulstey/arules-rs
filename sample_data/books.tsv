@@ -1,0 +1,15 @@
+fiction	mystery	bestseller
+science	textbook	reference
+fiction	romance	paperback
+mystery	thriller	hardcover
+science	biology	textbook
+fiction	mystery	hardcover
+romance	paperback	bestseller
+textbook	reference	science
+fiction	thriller
+mystery	bestseller	paperback
+science	chemistry	textbook
+fiction	romance
+mystery	thriller	bestseller
+textbook	biology	reference
+fiction	paperback
