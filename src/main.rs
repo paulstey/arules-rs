@@ -1,8 +1,9 @@
 use arules::{apriori_horizontal, generate_rules, AprioriConfig, ItemEncoder};
-use clap::{value_parser, Arg, Command};
+use clap::{value_parser, Arg, ArgAction, Command};
 use serde::Serialize;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
+use std::time::Instant;
 
 #[derive(Serialize)]
 struct OutputRule<'a> {
@@ -79,6 +80,7 @@ fn run_example() -> anyhow::Result<()> {
 }
 
 fn main() -> anyhow::Result<()> {
+    let start_instant = Instant::now();
     let matches = Command::new("arules")
         .about("Association rule mining (Apriori)")
         .arg(
@@ -110,6 +112,12 @@ fn main() -> anyhow::Result<()> {
                 .long("max-k")
                 .help("Maximum itemset size")
                 .value_parser(value_parser!(usize)),
+        )
+        .arg(
+            Arg::new("time")
+                .long("time")
+                .help("Print total execution time to stderr")
+                .action(ArgAction::SetTrue),
         )
         .get_matches();
 
@@ -193,6 +201,10 @@ fn main() -> anyhow::Result<()> {
         .collect();
 
     println!("{}", serde_json::to_string_pretty(&output)?);
+
+    if matches.get_flag("time") {
+        eprintln!("Elapsed: {:.3?}", start_instant.elapsed());
+    }
 
     Ok(())
 }
