@@ -96,4 +96,9 @@ impl ItemEncoder {
     pub fn len(&self) -> usize {
         self.id_to_str.len()
     }
+
+    /// Returns true if no labels have been assigned an ID.
+    pub fn is_empty(&self) -> bool {
+        self.id_to_str.is_empty()
+    }
 }

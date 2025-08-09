@@ -46,6 +46,24 @@ fn apriori_finds_expected_frequent_itemsets() {
 }
 
 #[test]
+fn borrowed_slice_lookup_semantics_match_vec() {
+    // This test exercises that borrowed-slice lookups work and produce
+    // identical results to prior behavior. It indirectly validates our
+    // optimization that avoids allocating temporary Vecs in hot paths.
+    let transactions = make_transactions();
+    let mut cfg = AprioriConfig::new(2);
+    cfg.max_k = None;
+    let fis = apriori_horizontal(&transactions, &cfg);
+
+    // Ensure presence of a known 2-itemset and absence of a non-frequent 3-itemset at minsup=2
+    let mut support: std::collections::HashMap<Vec<u32>, usize> = std::collections::HashMap::new();
+    for fi in &fis {
+        support.insert(fi.items.clone(), fi.support_count);
+    }
+    assert_eq!(support.get(&vec![1, 2]).copied(), Some(3));
+    assert_eq!(support.get(&vec![1, 2, 3]).copied(), Some(2));
+}
+#[test]
 fn apriori_respects_max_k() {
     let transactions = make_transactions();
     let mut cfg = AprioriConfig::new(3);

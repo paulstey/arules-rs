@@ -74,8 +74,8 @@ pub fn generate_rules(
                 for antecedent in combinations(items, antecedent_size) {
                     let consequent = difference(items, &antecedent);
                     // Retrieve supports for X and Y only if both are frequent.
-                    if let Some(&sup_x) = support_map.get(&antecedent) {
-                        if let Some(&sup_y) = support_map.get(&consequent) {
+                    if let Some(&sup_x) = support_map.get(&antecedent)
+                        && let Some(&sup_y) = support_map.get(&consequent) {
                             let conf = (sup_xy as f64) / (sup_x as f64);
                             // Use an epsilon in the comparison to mitigate rounding error.
                             if conf + f64::EPSILON >= min_confidence {
@@ -91,7 +91,6 @@ pub fn generate_rules(
                                 });
                             }
                         }
-                    }
                 }
             }
             rules

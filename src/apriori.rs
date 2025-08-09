@@ -113,11 +113,10 @@ pub fn apriori_horizontal(
 
     let mut k: usize = 2;
     loop {
-        if let Some(max_k) = config.max_k {
-            if k > max_k {
+        if let Some(max_k) = config.max_k
+            && k > max_k {
                 break;
             }
-        }
 
         let prev_level = frequent_levels.last().unwrap();
         let prev_itemsets: Vec<Vec<ItemId>> =
@@ -166,7 +165,7 @@ fn itemset_cmp(a: &FrequentItemset, b: &FrequentItemset) -> Ordering {
 }
 
 /// Lexicographic compare for sorted `ItemId` vectors to ensure stable ordering.
-fn lex_cmp(a: &Vec<ItemId>, b: &Vec<ItemId>) -> Ordering {
+fn lex_cmp(a: &[ItemId], b: &[ItemId]) -> Ordering {
     let n = a.len().min(b.len());
     for i in 0..n {
         match a[i].cmp(&b[i]) {
@@ -246,7 +245,7 @@ fn generate_candidates(prev_itemsets: &[Vec<ItemId>]) -> Vec<Vec<ItemId>> {
 
 /// Check Apriori condition: every (k-1)-subset of `candidate` must be frequent.
 /// Uses `SmallVec` to avoid heap allocations for small k.
-fn all_subsets_frequent(candidate: &Vec<ItemId>, prev_set: &FastHashSet<Vec<ItemId>>) -> bool {
+fn all_subsets_frequent(candidate: &[ItemId], prev_set: &FastHashSet<Vec<ItemId>>) -> bool {
     // Every (k-1)-subset of candidate must be in prev_set
     let k = candidate.len();
     for i in 0..k {
@@ -256,7 +255,8 @@ fn all_subsets_frequent(candidate: &Vec<ItemId>, prev_set: &FastHashSet<Vec<Item
                 subset.push(it);
             }
         }
-        if !prev_set.contains(&subset.to_vec()) {
+        // Use borrowed-slice lookup to avoid allocating when checking membership
+        if !prev_set.contains(subset.as_slice()) {
             return false;
         }
     }
@@ -284,10 +284,11 @@ fn count_candidates(
                 if t.len() < k {
                     continue;
                 }
-                // enumerate k-combinations of t and increment if in candidate_set
-                enumerate_combinations(&t, k, |combo| {
-                    let key: Vec<ItemId> = combo.to_vec();
-                    if candidate_set.contains(&key) {
+                // Enumerate k-combinations of t; check membership using borrowed slice
+                // to avoid allocating for negative cases. Allocate only on hits.
+                enumerate_combinations(t, k, |combo| {
+                    if candidate_set.contains(combo) {
+                        let key: Vec<ItemId> = combo.to_vec();
                         *local.entry(key).or_insert(0) += 1;
                     }
                 });

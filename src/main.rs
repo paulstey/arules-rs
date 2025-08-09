@@ -207,5 +207,7 @@ fn main() -> anyhow::Result<()> {
         eprintln!("Elapsed: {:.3?}", start_instant.elapsed());
     }
 
+    // println!("Found {} rules", output.len());
+
     Ok(())
 }
