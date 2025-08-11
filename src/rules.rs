@@ -26,18 +26,20 @@ use serde::{Deserialize, Serialize};
 /// Assumptions:
 /// - `antecedent` and `consequent` contain disjoint, sorted `ItemId`s.
 /// - `support` and `support_count` correspond to X ∪ Y (the rule body and head together).
+///
+/// Fields:
+/// - `antecedent`: Left-hand side (X) of the rule, sorted.
+/// - `consequent`: Right-hand side (Y) of the rule, sorted.
+/// - `support`: Support of X ∪ Y as a fraction in [0, 1].
+/// - `confidence`: Confidence = support(X ∪ Y) / support(X).
+/// - `lift`: Lift = confidence / support(Y). Lift > 1 suggests positive association.
+/// - `support_count`: Absolute support count of X ∪ Y (number of transactions containing both).
 pub struct AssociationRule {
-    /// Left-hand side (X) of the rule, sorted.
     pub antecedent: Vec<ItemId>,
-    /// Right-hand side (Y) of the rule, sorted.
     pub consequent: Vec<ItemId>,
-    /// Support of X ∪ Y as a fraction in [0, 1].
     pub support: f64,
-    /// Confidence = support(X ∪ Y) / support(X).
     pub confidence: f64,
-    /// Lift = confidence / support(Y). Lift > 1 suggests positive association.
     pub lift: f64,
-    /// Absolute support count of X ∪ Y (number of transactions containing both).
     pub support_count: usize,
 }
 
@@ -75,22 +77,23 @@ pub fn generate_rules(
                     let consequent = difference(items, &antecedent);
                     // Retrieve supports for X and Y only if both are frequent.
                     if let Some(&sup_x) = support_map.get(&antecedent)
-                        && let Some(&sup_y) = support_map.get(&consequent) {
-                            let conf = (sup_xy as f64) / (sup_x as f64);
-                            // Use an epsilon in the comparison to mitigate rounding error.
-                            if conf + f64::EPSILON >= min_confidence {
-                                let sup = (sup_xy as f64) / (num_transactions as f64);
-                                let lift = conf / ((sup_y as f64) / (num_transactions as f64));
-                                rules.push(AssociationRule {
-                                    antecedent: antecedent.clone(),
-                                    consequent: consequent.clone(),
-                                    support: sup,
-                                    confidence: conf,
-                                    lift,
-                                    support_count: sup_xy,
-                                });
-                            }
+                        && let Some(&sup_y) = support_map.get(&consequent)
+                    {
+                        let conf = (sup_xy as f64) / (sup_x as f64);
+                        // Use an epsilon in the comparison to mitigate rounding error.
+                        if conf + f64::EPSILON >= min_confidence {
+                            let sup = (sup_xy as f64) / (num_transactions as f64);
+                            let lift = conf / ((sup_y as f64) / (num_transactions as f64));
+                            rules.push(AssociationRule {
+                                antecedent: antecedent.clone(),
+                                consequent: consequent.clone(),
+                                support: sup,
+                                confidence: conf,
+                                lift,
+                                support_count: sup_xy,
+                            });
                         }
+                    }
                 }
             }
             rules
